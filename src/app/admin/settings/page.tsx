@@ -21,8 +21,7 @@ export default async function AdminSettingsPage() {
       <div className="panel">
         <h3>משתמשי ניהול</h3>
         <p style={{ color: "var(--ink-2)", margin: "0 0 10px", fontSize: 14 }}>
-          כרגע קיים משתמש ניהול אחד קבוע: <b>admin</b> / <b>1234</b>. זה TODO מכוון — האתר עדיין בבדיקות אצל בעלת
-          החנות, ואימות אמיתי (למשל NextAuth עם משתמשים וסיסמאות מוצפנות) יוחלף בהמשך. ראו README.
+          יש משתמש ניהול אחד: <b>admin</b>. את הסיסמה משנים בהגדרות השרת (משתנה <code>ADMIN_PASSWORD</code>) ופורסים מחדש.
         </p>
       </div>
     </AdminShell>

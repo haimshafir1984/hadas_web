@@ -16,6 +16,8 @@
    ```
    DATABASE_URL=<ה-Internal Connection URL מהשלב הקודם>
    DIRECT_URL=<אותו ערך>
+   ADMIN_PASSWORD=<סיסמת הניהול>
+   SESSION_SECRET=<מחרוזת אקראית ארוכה>
    ```
    (אין צורך בכל משתני Supabase. אם הם מוגדרים — ללא `UPLOAD_DIR` האתר ישתמש בהם. ב-Dockerfile כבר מוגדר `UPLOAD_DIR=/data/uploads`, כך שההעלאות נשמרות בדיסק של השרת.)
 4. **Advanced → Volumes**: להוסיף **Volume Mount**, שם `parpar-uploads`, נתיב בתוך הקונטיינר `/data/uploads`. בלי זה התמונות נמחקות בכל דיפלוי.
@@ -45,4 +47,4 @@ pg_restore --no-owner --no-privileges -d "<כתובת המסד החדש>" parpar
 
 ## 5. אחרי העלייה
 - להיכנס ל-`/admin`, לבדוק מוצרים, קטגוריות ותמונות.
-- **להחליף את הסיסמה הקשיחה admin/1234 לפני שמפרסמים** (נשאר לסוף, כפי שסוכם).
+- לוודא ש-`ADMIN_PASSWORD` מוגדר. בלעדיו הכניסה לניהול חסומה.

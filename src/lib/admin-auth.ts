@@ -1,22 +1,15 @@
 import { cookies } from "next/headers";
+import { ADMIN_COOKIE_NAME, isValidAdminSession } from "./admin-session";
 
-/**
- * Single choke point for admin auth. Intentionally hardcoded to admin/1234
- * to match the approved prototype while the site is still in review with
- * the store owner — see README "TODO: real admin auth" for the swap-in plan.
- */
-export const ADMIN_COOKIE_NAME = "parpar_admin_session";
-const SESSION_VALUE = "granted";
+export { ADMIN_COOKIE_NAME };
 
+/** Single choke point for admin auth: one admin user, password from ADMIN_PASSWORD. */
 export function verifyAdminCredentials(username: string, password: string): boolean {
-  return username === "admin" && password === "1234";
-}
-
-export function adminSessionCookieValue(): string {
-  return SESSION_VALUE;
+  const expected = process.env.ADMIN_PASSWORD;
+  return !!expected && username === "admin" && password === expected;
 }
 
 export async function checkAdminAuth(): Promise<boolean> {
   const store = await cookies();
-  return store.get(ADMIN_COOKIE_NAME)?.value === SESSION_VALUE;
+  return isValidAdminSession(store.get(ADMIN_COOKIE_NAME)?.value);
 }
