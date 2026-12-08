@@ -19,6 +19,7 @@
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@fontsource-variable/assistant": "^5.3.1",
     "@prisma/client": "^5.20.0",
     "embla-carousel-react": "^8.3.0",
     "exceljs": "^4.4.0",

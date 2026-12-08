@@ -20,7 +20,7 @@
 
 ## פונט
 
-- **Assistant** בלבד, בכל האתר (`next/font/google` ב-`src/app/layout.tsx`, מיושם דרך `--font-assistant` בכל rule רלוונטי ב-`globals.css`). RTL מלא (`dir="rtl"` על ה-`<html>`).
+- **Assistant** בלבד, בכל האתר (מוטמע באתר דרך `@fontsource-variable/assistant` ב-`src/app/layout.tsx`, מיושם דרך `--font-assistant` בכל rule רלוונטי ב-`globals.css`). RTL מלא (`dir="rtl"` על ה-`<html>`).
 - אם פונט אחר "מחליק" לאתר (fallback שנראה כמו Times/serif) — זה תמיד סימן לבאג בטעינת הפונט (למשל מטמון `.next` פגום), לא כוונה לשנות פונט. יש לתקן (`rm -rf .next`), לא לבחור פונט חלופי.
 
 ## קרוסלות ("כרטיסים גדולים")

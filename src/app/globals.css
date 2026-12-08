@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  --font-assistant: "Assistant Variable";
   --bg: #faf7fd;
   --bg-2: #f1eaf8;
   --bg-3: #efebf4;
