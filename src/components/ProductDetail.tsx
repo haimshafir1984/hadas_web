@@ -195,7 +195,7 @@ export default function ProductDetail({
           </div>
 
           <div className="tabs">
-            {["מאפיינים", "טבלת מידות", "משלוח והחזרה", `חוות דעת (${content.reviews.length})`].map((t, i) => (
+            {["מאפיינים", "טבלת מידות", "משלוח והחזרה", ...(content.reviews.length ? [`חוות דעת (${content.reviews.length})`] : [])].map((t, i) => (
               <button key={t} className={`tab ${tab === i ? "on" : ""}`} onClick={() => setTab(i)} type="button">
                 {t}
               </button>
@@ -211,7 +211,6 @@ export default function ProductDetail({
           <div className={`tabp ${tab === 1 ? "on" : ""}`}>{isBra ? <BraSizeTable rows={content.braRows} /> : <ClothingSizeTable rows={content.clothingRows} />}</div>
           <div className={`tabp ${tab === 2 ? "on" : ""}`}>{content.shipping}</div>
           <div className={`tabp ${tab === 3 ? "on" : ""}`}>
-            {content.reviews.length === 0 && <p style={{ margin: 0, color: "var(--ink-2)" }}>עדיין אין חוות דעת.</p>}
             {content.reviews.map((r, i) => (
               <div key={i} style={i < content.reviews.length - 1 ? { borderBottom: "1px solid var(--line)", paddingBottom: 12, marginBottom: 12 } : undefined}>
                 <div className="stars">
