@@ -2,6 +2,7 @@
 export const CUSTOM_ICONS: Record<string, string> = {
   "בייבידולים": "/icons/%D7%91%D7%99%D7%99%D7%91%D7%99%D7%93%D7%95%D7%9C%D7%99%D7%9D.png",
   "גופיות": "/icons/%D7%92%D7%95%D7%A4%D7%99%D7%95%D7%AA.png",
+  "מחטבים": "/icons/%D7%9E%D7%97%D7%98%D7%91%D7%99%D7%9D.png",
   "תחתונים": "/icons/%D7%AA%D7%97%D7%AA%D7%95%D7%A0%D7%99%D7%9D.png",
   "תחתיות": "/icons/%D7%AA%D7%97%D7%AA%D7%99%D7%95%D7%AA.png"
 };
