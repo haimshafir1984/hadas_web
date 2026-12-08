@@ -2231,3 +2231,31 @@ footer a:hover {
     background: #fff;
   }
 }
+
+/* third menu level */
+.tn-sub {
+  position: relative;
+  display: grid;
+}
+.tn-fly {
+  display: none;
+  position: absolute;
+  top: -8px;
+  right: 100%;
+  min-width: 180px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(109, 46, 158, 0.16);
+}
+.tn-sub:hover .tn-fly,
+.tn-sub:focus-within .tn-fly {
+  display: grid;
+}
+.dn-subs a.dn-child {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 12.5px;
+}

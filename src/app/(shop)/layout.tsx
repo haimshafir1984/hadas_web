@@ -3,6 +3,7 @@ import SiteChrome from "@/components/SiteChrome";
 import SiteFooter from "@/components/SiteFooter";
 import { getTexts } from "@/lib/site-texts";
 import type { NavCategory } from "@/lib/types";
+import { subTree } from "@/lib/subtree";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
   const navCategories: NavCategory[] = categories.map((c) => ({
     id: c.id,
     name: c.name,
-    subs: c.subcategories.map((s) => ({ id: s.id, name: s.name })),
+    subs: subTree(c.subcategories).map((s) => ({ id: s.id, name: s.name, children: s.children.map((x) => ({ id: x.id, name: x.name })) })),
   }));
 
   return (

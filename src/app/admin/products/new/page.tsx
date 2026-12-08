@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import AdminShell from "@/components/admin/AdminShell";
 import ProductForm from "@/components/admin/ProductForm";
 import type { NavCategory } from "@/lib/types";
+import { flatSubs } from "@/lib/subtree";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export default async function NewProductPage() {
   const navCategories: NavCategory[] = categories.map((c) => ({
     id: c.id,
     name: c.name,
-    subs: c.subcategories.map((s) => ({ id: s.id, name: s.name })),
+    subs: flatSubs(c.subcategories),
   }));
 
   return (

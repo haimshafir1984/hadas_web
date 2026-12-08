@@ -7,7 +7,7 @@ import { getSetting, getTexts } from "@/lib/site-texts";
 
 export const dynamic = "force-dynamic";
 
-const withSubs = { subcategories: { orderBy: { order: "asc" as const } } };
+const withSubs = { subcategories: { where: { parentId: null }, orderBy: { order: "asc" as const } } };
 
 export default async function HomePage() {
   const heroImage = await getSetting("home.hero.image");

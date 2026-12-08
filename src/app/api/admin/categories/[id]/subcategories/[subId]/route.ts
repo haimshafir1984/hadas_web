@@ -6,7 +6,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { id, subId } = await params;
   const body = await req.json().catch(() => null);
   if (body?.move === "up" || body?.move === "down") {
-    const all = await prisma.subcategory.findMany({ where: { categoryId: id }, orderBy: [{ order: "asc" }, { name: "asc" }], select: { id: true } });
+    const self = await prisma.subcategory.findUnique({ where: { id: subId }, select: { parentId: true } });
+    const all = await prisma.subcategory.findMany({
+      where: { categoryId: id, parentId: self?.parentId ?? null },
+      orderBy: [{ order: "asc" }, { name: "asc" }],
+      select: { id: true },
+    });
     const next = reorderIds(all.map((s) => s.id), subId, body.move);
     if (next) await prisma.$transaction(next.map((sid, order) => prisma.subcategory.update({ where: { id: sid }, data: { order } })));
     return NextResponse.json({ ok: true });

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import ProductCard from "./ProductCard";
 import { CIRCLES_PRODUCT_IDS } from "@/lib/constants";
 import { getIdList, getTexts } from "@/lib/site-texts";
+import { subTree } from "@/lib/subtree";
 import type { ProductCardData } from "@/lib/types";
 
 function toCardData(p: {
@@ -113,30 +114,35 @@ export default async function CategoryView({ catId, subId, query = {} }: { catId
 
   const inCategory = { isActive: true, OR: [{ categoryId: catId }, { extraCategories: { some: { id: catId } } }] };
   const isCircles = catId === "circles";
-  const circlesIds = isCircles ? ((await getIdList("featured.circles")).length ? await getIdList("featured.circles") : CIRCLES_PRODUCT_IDS) : [];
-  let allProducts;
-  if (isCircles) {
-    allProducts = await prisma.product.findMany({
-      where: { id: { in: circlesIds }, isActive: true },
-      include,
-    });
-  } else if (subId) {
-    const filtered = await prisma.product.findMany({
-      where: { subcategoryId: subId, isActive: true },
-      include,
-      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-    });
-    allProducts = filtered.length
-      ? filtered
-      : await prisma.product.findMany({ where: inCategory, include, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }] });
-  } else {
-    allProducts = await prisma.product.findMany({ where: inCategory, include, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }] });
+  const orderBy = [{ sortOrder: "asc" as const }, { createdAt: "desc" as const }];
+  const tree = subTree(category.subcategories);
+  const activeSub = subId ? category.subcategories.find((s) => s.id === subId) : undefined;
+  if (subId && !activeSub) notFound();
+  const activeTop = activeSub ? tree.find((s) => s.id === (activeSub.parentId ?? activeSub.id)) : undefined;
+  // a sub-category shows its own products and those of its children
+  const subIds = activeSub
+    ? [activeSub.id, ...category.subcategories.filter((s) => s.parentId === activeSub.id).map((s) => s.id)]
+    : [];
+
+  let allProducts = activeSub
+    ? await prisma.product.findMany({ where: { subcategoryId: { in: subIds }, isActive: true }, include, orderBy })
+    : [];
+  // an empty third-level page stays empty; an empty second-level page falls back to the whole category
+  if (!allProducts.length && !activeSub?.parentId) {
+    if (isCircles) {
+      const picked = await getIdList("featured.circles");
+      allProducts = await prisma.product.findMany({
+        where: { id: { in: picked.length ? picked : CIRCLES_PRODUCT_IDS }, isActive: true },
+        include,
+      });
+    } else {
+      allProducts = await prisma.product.findMany({ where: inCategory, include, orderBy });
+    }
   }
 
   const filterOptions = Array.from(new Set(allProducts.flatMap((p) => tagsOf(p)))).sort();
   const products = applyView(allProducts, query);
   const base = subId ? `/c/${category.id}/${subId}` : `/c/${category.id}`;
-  const activeSub = subId ? category.subcategories.find((s) => s.id === subId) : undefined;
   const title = activeSub ? activeSub.name : category.name;
 
   return (
@@ -156,8 +162,8 @@ export default async function CategoryView({ catId, subId, query = {} }: { catId
         <Link className={`fchip ${!subId ? "on" : ""}`} href={`/c/${category.id}`}>
           הכול
         </Link>
-        {category.subcategories.map((s) => (
-          <Link key={s.id} className={`fchip ${subId === s.id ? "on" : ""}`} href={`/c/${category.id}/${s.id}`}>
+        {tree.map((s) => (
+          <Link key={s.id} className={`fchip ${activeTop?.id === s.id ? "on" : ""}`} href={`/c/${category.id}/${s.id}`}>
             {s.name}
           </Link>
         ))}
@@ -167,6 +173,18 @@ export default async function CategoryView({ catId, subId, query = {} }: { catId
           </Link>
         ))}
       </div>
+      {activeTop && activeTop.children.length > 0 && (
+        <div className="filters">
+          <Link className={`fchip ${subId === activeTop.id ? "on" : ""}`} href={`/c/${category.id}/${activeTop.id}`}>
+            הכול ב{activeTop.name}
+          </Link>
+          {activeTop.children.map((x) => (
+            <Link key={x.id} className={`fchip ${subId === x.id ? "on" : ""}`} href={`/c/${category.id}/${x.id}`}>
+              {x.name}
+            </Link>
+          ))}
+        </div>
+      )}
       <SortLinks base={base} q={query} />
       <div className="grid" style={{ paddingBottom: 60 }}>
         {products.map((p) => (

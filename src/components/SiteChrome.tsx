@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { BagIcon, BurgerIcon, CloseIcon } from "./icons";
 import Logo from "./Logo";
 import { useCart } from "@/lib/cart-context";
@@ -36,11 +36,26 @@ export default function SiteChrome({ categories }: { categories: NavCategory[] }
                 </Link>
                 {c.subs.length > 0 && (
                   <div className="tn-drop">
-                    {c.subs.map((sub) => (
-                      <Link key={sub.id} href={`/c/${c.id}/${sub.id}`}>
-                        {sub.name}
-                      </Link>
-                    ))}
+                    {c.subs.map((sub) =>
+                      sub.children?.length ? (
+                        <div className="tn-sub" key={sub.id}>
+                          <Link href={`/c/${c.id}/${sub.id}`}>
+                            {sub.name} <span aria-hidden="true">‹</span>
+                          </Link>
+                          <div className="tn-fly">
+                            {sub.children.map((x) => (
+                              <Link key={x.id} href={`/c/${c.id}/${x.id}`}>
+                                {x.name}
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <Link key={sub.id} href={`/c/${c.id}/${sub.id}`}>
+                          {sub.name}
+                        </Link>
+                      ),
+                    )}
                   </div>
                 )}
               </div>
@@ -105,9 +120,16 @@ export default function SiteChrome({ categories }: { categories: NavCategory[] }
               </summary>
               <div className="dn-subs">
                 {c.subs.map((s) => (
-                  <Link key={s.id} href={`/c/${c.id}/${s.id}`} onClick={() => setOpen(false)}>
-                    {s.name}
-                  </Link>
+                  <Fragment key={s.id}>
+                    <Link href={`/c/${c.id}/${s.id}`} onClick={() => setOpen(false)}>
+                      {s.name}
+                    </Link>
+                    {s.children?.map((x) => (
+                      <Link key={x.id} className="dn-child" href={`/c/${c.id}/${x.id}`} onClick={() => setOpen(false)}>
+                        ‹ {x.name}
+                      </Link>
+                    ))}
+                  </Fragment>
                 ))}
               </div>
             </details>

@@ -23,6 +23,9 @@ model Subcategory {
   name       String
   order      Int      @default(0)
   iconUrl    String?
+  parentId   String?
+  parent     Subcategory?  @relation("SubTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children   Subcategory[] @relation("SubTree")
   categoryId String
   category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   products   Product[]

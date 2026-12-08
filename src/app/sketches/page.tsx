@@ -5,7 +5,7 @@ import type { ProductCardData } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-const withSubs = { subcategories: { orderBy: { order: "asc" as const } } };
+const withSubs = { subcategories: { where: { parentId: null }, orderBy: { order: "asc" as const } } };
 
 function toCard(p: {
   id: string;

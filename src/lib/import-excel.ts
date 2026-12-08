@@ -189,14 +189,20 @@ export async function parseWorkbook(buffer: Buffer): Promise<ImportRow[]> {
         else if (asCat.id !== mainCat.id) extraIds.add(asCat.id);
         continue;
       }
-      const owner = cats.find((c) => c.subcategories.some((s) => norm(s.name) === norm(tok)));
+      const has = (c: (typeof cats)[number]) => c.subcategories.some((s) => norm(s.name) === norm(tok));
+      // the same name may exist in two categories: prefer the product's own category
+      const owner = mainCat && has(mainCat) ? mainCat : cats.find(has);
       if (owner) {
-        const sub = owner.subcategories.find((s) => norm(s.name) === norm(tok))!;
+        // within a category prefer the second level over a third-level namesake
+        const matches = owner.subcategories.filter((s) => norm(s.name) === norm(tok));
+        const sub = matches.find((s) => !s.parentId) ?? matches[0];
         if (!mainCat) mainCat = owner;
         else if (owner.id !== mainCat.id) extraIds.add(owner.id);
         if (owner.id === mainCat.id) {
-          if (!subcategoryId) subcategoryId = sub.id;
-          else warnings.push(`"${tok}" לא נשמרה כתת-קטגוריה (למוצר יש תת-קטגוריה אחת)`);
+          const current = owner.subcategories.find((s) => s.id === subcategoryId);
+          // "parent; child" -> keep the child, it is the more precise one
+          if (!current || sub.parentId === current.id) subcategoryId = sub.id;
+          else if (current.parentId !== sub.id) warnings.push(`"${tok}" לא נשמרה כתת-קטגוריה (למוצר יש תת-קטגוריה אחת)`);
         }
         continue;
       }
@@ -396,7 +402,7 @@ export async function buildWorkbook(mode: "template" | "export") {
   const ls = wb.addWorksheet("רשימות", { views: [{ rightToLeft: true }] });
   const colorNames = Object.values(PALETTE_NAMES);
   const listCols: { title: string; values: string[] }[] = [
-    { title: "קטגוריות", values: cats.flatMap((c) => [c.name, ...c.subcategories.map((s) => s.name)]) },
+    { title: "קטגוריות", values: Array.from(new Set(cats.flatMap((c) => [c.name, ...c.subcategories.map((s) => s.name)]))) },
     { title: "צבעים", values: colorNames },
     { title: "מותגים", values: lists.brands },
     { title: "הרכב בד", values: lists.fabrics },

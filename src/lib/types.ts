@@ -1,6 +1,7 @@
 export type NavSubcategory = {
   id: string;
   name: string;
+  children?: { id: string; name: string }[];
 };
 
 export type NavCategory = {
