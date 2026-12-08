@@ -82,6 +82,12 @@ export function expandSizes(text: string, all: string[], step: number): { sizes:
   return { sizes: Array.from(new Set(out)), errors };
 }
 
+// A price must be one whole number ("189", "1,200 ₪"). Text such as "2 ב 130" is rejected, never guessed.
+export function parseMoney(text: string): number | null {
+  const t = text.replace(/₪|ש["״]ח/g, "").replace(/,/g, "").trim();
+  return /^\d+(\.0+)?$/.test(t) ? Number(t) : null;
+}
+
 export function parseColors(text: string): { colors: string[]; errors: string[] } {
   const colors: string[] = [];
   const errors: string[] = [];
@@ -217,10 +223,12 @@ export async function parseWorkbook(buffer: Buffer): Promise<ImportRow[]> {
       else errors.push(`תת-קטגוריה "${subName}" לא קיימת תחת "${mainCat.name}"`);
     }
 
-    const price = Number(get("price").replace(/[^\d.]/g, ""));
-    if (!Number.isFinite(price) || price <= 0) errors.push("מחיר חסר או לא תקין");
+    const priceText = get("price");
+    const price = parseMoney(priceText) ?? 0;
+    if (price <= 0) errors.push(priceText ? `מחיר לא תקין: "${priceText}" — צריך מספר שלם בלבד` : "מחיר חסר");
     const wasRaw = get("wasPrice");
-    const wasPrice = wasRaw ? Number(wasRaw.replace(/[^\d.]/g, "")) : null;
+    const wasPrice = wasRaw ? parseMoney(wasRaw) : null;
+    if (wasRaw && wasPrice == null) errors.push(`מחיר לפני הנחה לא תקין: "${wasRaw}"`);
     if (wasPrice != null && !(wasPrice > price)) warnings.push("מחיר לפני הנחה לא גבוה מהמחיר — יתעלם ממנו");
 
     const isNew = !existingSkus.has(sku);
