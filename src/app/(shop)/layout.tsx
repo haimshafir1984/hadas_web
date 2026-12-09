@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import SiteChrome from "@/components/SiteChrome";
 import SiteFooter from "@/components/SiteFooter";
+import A11yMenu from "@/components/A11yMenu";
 import { getTexts } from "@/lib/site-texts";
 import type { NavCategory } from "@/lib/types";
 import { subTree } from "@/lib/subtree";
@@ -25,8 +26,13 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
 
   return (
     <>
+      <a className="skip-link" href="#main">
+        דלגו לתוכן הראשי
+      </a>
       <SiteChrome categories={navCategories} />
-      <main>{children}</main>
+      <main id="main" tabIndex={-1}>
+        {children}
+      </main>
       <SiteFooter
         categories={navCategories}
         storeName={settings?.storeName ?? "פרפר סגול"}
@@ -35,6 +41,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
         aboutText={texts["footer.about"]}
         whatsapp={texts["site.whatsapp"].replace(/\D/g, "")}
       />
+      <A11yMenu />
     </>
   );
 }

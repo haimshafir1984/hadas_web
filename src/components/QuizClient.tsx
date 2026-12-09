@@ -14,10 +14,11 @@ export default function QuizClient({ recommended, steps: QUIZ_STEPS }: { recomme
     <div className="wrap quiz">
       <h1 style={{ fontSize: 30 }}>מצאי את המידה שלך</h1>
       <p style={{ color: "var(--ink-2)" }}>5 שאלות, פחות משלוש דקות. בסוף — שלושה דגמים במקום ארבעים.</p>
-      <div className="qbar" style={{ marginTop: 22 }}>
+      <div className="qbar" style={{ marginTop: 22 }} role="progressbar" aria-label="התקדמות בשאלון" aria-valuemin={0} aria-valuemax={totalSteps} aria-valuenow={Math.min(totalSteps, step + 1)}>
         <i style={{ width: `${Math.min(100, ((step + 1) / totalSteps) * 100)}%` }} />
       </div>
 
+      <div aria-live="polite">
       {QUIZ_STEPS.map((s, i) => (
         <div key={i} className={`q-step ${step === i ? "on" : ""}`}>
           <div style={{ fontSize: 13, color: "var(--ink-2)", fontWeight: 600 }}>
@@ -69,6 +70,7 @@ export default function QuizClient({ recommended, steps: QUIZ_STEPS }: { recomme
             ))}
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

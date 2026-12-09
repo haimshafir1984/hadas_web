@@ -4,6 +4,14 @@ import ProductDetail from "@/components/ProductDetail";
 import type { ProductCardData } from "@/lib/types";
 import { getTexts } from "@/lib/site-texts";
 import { lines, parseReviews, parseTable } from "@/lib/text-parse";
+import type { Metadata } from "next";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const p = await prisma.product.findUnique({ where: { id }, select: { name: true, description: true, isActive: true } });
+  if (!p || !p.isActive) return {};
+  return { title: p.name, description: p.description?.slice(0, 160) || undefined };
+}
 
 export const dynamic = "force-dynamic";
 

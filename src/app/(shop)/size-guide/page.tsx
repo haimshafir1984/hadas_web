@@ -2,6 +2,9 @@ import Link from "next/link";
 import { getTexts } from "@/lib/site-texts";
 import { parseTable } from "@/lib/text-parse";
 import { BraSizeTable, ClothingSizeTable } from "@/components/SizeCharts";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "מדריך מידות" };
 
 export const dynamic = "force-dynamic";
 

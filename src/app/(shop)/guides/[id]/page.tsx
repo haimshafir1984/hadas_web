@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import type { Metadata } from "next";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const g = await prisma.guide.findUnique({ where: { id }, select: { title: true } });
+  return g ? { title: g.title } : {};
+}
 
 export const dynamic = "force-dynamic";
 

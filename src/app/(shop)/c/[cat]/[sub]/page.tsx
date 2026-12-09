@@ -1,4 +1,12 @@
 import CategoryView from "@/components/CategoryView";
+import type { Metadata } from "next";
+import { prisma } from "@/lib/prisma";
+
+export async function generateMetadata({ params }: { params: Promise<{ cat: string; sub: string }> }): Promise<Metadata> {
+  const { cat, sub } = await params;
+  const s = await prisma.subcategory.findUnique({ where: { id: sub }, select: { name: true } });
+  return { title: s?.name };
+}
 
 export const dynamic = "force-dynamic";
 

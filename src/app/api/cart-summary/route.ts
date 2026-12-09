@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { rateLimit } from "@/lib/rate-limit";
 
 type CartItem = { productId: string; size: string; color: string; qty: number };
 
 export async function POST(req: NextRequest) {
+  // the cart refreshes on every change, so this is generous: 120 per minute
+  const limited = rateLimit(req, "cart", 120, 60_000);
+  if (limited) return limited;
   const body = await req.json().catch(() => null);
-  const items: CartItem[] = Array.isArray(body?.items) ? body.items : [];
+  const items: CartItem[] = Array.isArray(body?.items) ? body.items.slice(0, 60) : [];
 
   const settings = await prisma.storeSettings.findUnique({ where: { id: "singleton" } });
   const shippingCost = settings?.shippingCost ?? 29;

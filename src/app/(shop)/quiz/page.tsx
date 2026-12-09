@@ -4,6 +4,9 @@ import { QUIZ_RECOMMENDED_PRODUCT_IDS, QUIZ_STEPS } from "@/lib/constants";
 import { getIdList, getTexts } from "@/lib/site-texts";
 import { parseQuiz } from "@/lib/text-parse";
 import type { ProductCardData } from "@/lib/types";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "שאלון התאמת חזייה" };
 
 export const dynamic = "force-dynamic";
 

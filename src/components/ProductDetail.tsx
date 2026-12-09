@@ -94,15 +94,15 @@ export default function ProductDetail({
           <TiltCard className="tilt-hero">
             <ProductPh id={product.id} name={product.name} gradientIndex={product.gradientIndex} imageUrl={image} />
           </TiltCard>
-          <ProductPh id={product.id} name={product.name} gradientIndex={product.gradientIndex} imageUrl={image} />
-          <ProductPh id={product.id} name={product.name} gradientIndex={product.gradientIndex} imageUrl={image} />
+          <ProductPh decorative id={product.id} name={product.name} gradientIndex={product.gradientIndex} imageUrl={image} />
+          <ProductPh decorative id={product.id} name={product.name} gradientIndex={product.gradientIndex} imageUrl={image} />
         </div>
         <div className="pdp-info">
           <div style={{ fontSize: 13, color: "var(--ink-2)", fontWeight: 500 }}>{product.categoryName}</div>
           <h1>{product.name}</h1>
           {product.ratingCount ? (
-            <div className="stars" style={{ marginTop: 6 }}>
-              {"★".repeat(Math.round(product.rating))}
+            <div className="stars" style={{ marginTop: 6 }} role="img" aria-label={`דירוג ${product.rating} מתוך 5, ${product.ratingCount} חוות דעת`}>
+              <span aria-hidden="true" style={{ margin: 0, color: "inherit" }}>{"★".repeat(Math.round(product.rating))}</span>
               <span>
                 {product.rating} · {product.ratingCount} חוות דעת
               </span>
@@ -134,15 +134,16 @@ export default function ProductDetail({
           )}
 
           <div className="lbl">
-            <span>צבע</span>
+            <span id="lbl-color">צבע</span>
           </div>
-          <div className="swatches">
+          <div className="swatches" role="group" aria-labelledby="lbl-color">
             {product.colors.map((c, i) => (
               <button
                 key={c + i}
                 className={`sw ${color === c ? "on" : ""}`}
                 style={{ background: c }}
                 aria-label={`צבע ${i + 1}`}
+                aria-pressed={color === c}
                 onClick={() => setColor(c)}
                 type="button"
               />
@@ -150,10 +151,10 @@ export default function ProductDetail({
           </div>
 
           <div className="lbl">
-            <span>מידה</span>
+            <span id="lbl-size">מידה</span>
             <Link href="/size-guide">מדריך מידות ←</Link>
           </div>
-          <div className="sizes">
+          <div className="sizes" role="group" aria-labelledby="lbl-size">
             {product.sizes.map((s) => {
               const out = product.outOfStockSizes.includes(s);
               return (
@@ -161,6 +162,8 @@ export default function ProductDetail({
                   key={s}
                   className={`size ${out ? "out" : ""} ${size === s && !out ? "on" : ""}`}
                   disabled={out}
+                  aria-pressed={size === s && !out}
+                  aria-label={out ? `${s} (אזל)` : s}
                   onClick={() => setSize(s)}
                   type="button"
                 >
@@ -175,7 +178,7 @@ export default function ProductDetail({
               <button aria-label="פחות" onClick={() => setQty((q) => Math.max(1, q - 1))} type="button">
                 −
               </button>
-              <span>{qty}</span>
+              <span aria-live="polite" aria-label={`כמות ${qty}`}>{qty}</span>
               <button aria-label="עוד" onClick={() => setQty((q) => q + 1)} type="button">
                 +
               </button>
@@ -194,28 +197,39 @@ export default function ProductDetail({
             ))}
           </div>
 
-          <div className="tabs">
+          <div className="tabs" role="tablist" aria-label="פרטי המוצר">
             {["מאפיינים", "טבלת מידות", "משלוח והחזרה", ...(content.reviews.length ? [`חוות דעת (${content.reviews.length})`] : [])].map((t, i) => (
-              <button key={t} className={`tab ${tab === i ? "on" : ""}`} onClick={() => setTab(i)} type="button">
+              <button key={t} id={`tab-${i}`} role="tab" aria-selected={tab === i} aria-controls={`tabp-${i}`} tabIndex={tab === i ? 0 : -1} className={`tab ${tab === i ? "on" : ""}`} onClick={() => setTab(i)} onKeyDown={(e) => {
+                const n = e.currentTarget.parentElement?.children.length ?? 0;
+                const d = e.key === "ArrowLeft" ? 1 : e.key === "ArrowRight" ? -1 : 0; // RTL: left = next
+                if (!d || !n) return;
+                e.preventDefault();
+                const j = (i + d + n) % n;
+                setTab(j);
+                (e.currentTarget.parentElement?.children[j] as HTMLElement).focus();
+              }} type="button">
                 {t}
               </button>
             ))}
           </div>
-          <div className={`tabp ${tab === 0 ? "on" : ""}`}>
+          <div id="tabp-0" role="tabpanel" aria-labelledby="tab-0" className={`tabp ${tab === 0 ? "on" : ""}`}>
             <ul className="feat">
               {product.features.map((f, i) => (
                 <li key={i}>{f}</li>
               ))}
             </ul>
           </div>
-          <div className={`tabp ${tab === 1 ? "on" : ""}`}>{isBra ? <BraSizeTable rows={content.braRows} /> : <ClothingSizeTable rows={content.clothingRows} />}</div>
-          <div className={`tabp ${tab === 2 ? "on" : ""}`}>{content.shipping}</div>
-          <div className={`tabp ${tab === 3 ? "on" : ""}`}>
+          <div id="tabp-1" role="tabpanel" aria-labelledby="tab-1" className={`tabp ${tab === 1 ? "on" : ""}`}>{isBra ? <BraSizeTable rows={content.braRows} /> : <ClothingSizeTable rows={content.clothingRows} />}</div>
+          <div id="tabp-2" role="tabpanel" aria-labelledby="tab-2" className={`tabp ${tab === 2 ? "on" : ""}`}>{content.shipping}</div>
+          <div id="tabp-3" role="tabpanel" aria-labelledby="tab-3" className={`tabp ${tab === 3 ? "on" : ""}`}>
             {content.reviews.map((r, i) => (
               <div key={i} style={i < content.reviews.length - 1 ? { borderBottom: "1px solid var(--line)", paddingBottom: 12, marginBottom: 12 } : undefined}>
                 <div className="stars">
-                  {"★".repeat(r.stars)}
-                  {"☆".repeat(5 - r.stars)} <span>{r.name}, {r.when}</span>
+                  <span aria-label={`${r.stars} כוכבים מתוך 5`} style={{ margin: 0, color: "inherit" }}>
+                    {"★".repeat(r.stars)}
+                    {"☆".repeat(5 - r.stars)}
+                  </span>{" "}
+                  <span>{r.name}, {r.when}</span>
                 </div>
                 <p style={{ margin: "4px 0 0" }}>{r.text}</p>
               </div>

@@ -25,6 +25,7 @@ export default async function HomePage() {
 
   return (
     <div className="wrap home-page">
+      <h1 className="sr-only">{t["seo.title"]}</h1>
       <div className="owner">
         <div className="owner-copy">
           <p>

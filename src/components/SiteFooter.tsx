@@ -56,7 +56,7 @@ export default function SiteFooter({
                 <li><Link href="/about">משלוחים והחזרות</Link></li>
                 <li><Link href="/quiz">שאלון התאמת חזייה</Link></li>
                 <li><Link href="/size-guide">מדריך מידות</Link></li>
-                <li><Link href="/about">הצהרת נגישות</Link></li>
+                <li><Link href="/accessibility">הצהרת נגישות</Link></li>
                 <li><Link href="/about">תנאי שימוש</Link></li>
                 <li><Link href="/about">מדיניות פרטיות</Link></li>
               </ul>
@@ -70,7 +70,7 @@ export default function SiteFooter({
           </div>
         </div>
       </footer>
-      <a className="wa" href={whatsapp ? `https://wa.me/${whatsapp}` : "/about"} aria-label="וואטסאפ" target={whatsapp ? "_blank" : undefined} rel="noopener noreferrer">
+      <a className="wa" href={whatsapp ? `https://wa.me/${whatsapp}` : "/about"} aria-label={whatsapp ? "וואטסאפ (נפתח בחלון חדש)" : "וואטסאפ"} target={whatsapp ? "_blank" : undefined} rel="noopener noreferrer">
         <WhatsAppIcon />
       </a>
     </>

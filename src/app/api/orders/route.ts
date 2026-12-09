@@ -1,19 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { rateLimit } from "@/lib/rate-limit";
 
 type CartItem = { productId: string; size: string; color: string; qty: number };
 
 export async function POST(req: NextRequest) {
+  // 6 orders per 10 minutes per address is far above any real customer
+  const limited = rateLimit(req, "orders", 6, 10 * 60_000);
+  if (limited) return limited;
   const body = await req.json().catch(() => null);
   if (!body) return NextResponse.json({ error: "בקשה לא תקינה" }, { status: 400 });
 
-  const items: CartItem[] = Array.isArray(body.items) ? body.items : [];
-  const name = String(body.name ?? "").trim();
-  const phone = String(body.phone ?? "").trim();
-  const email = String(body.email ?? "").trim();
-  const city = String(body.city ?? "").trim();
-  const address = String(body.address ?? "").trim();
-  const notes = String(body.notes ?? "").trim();
+  const items: CartItem[] = Array.isArray(body.items) ? body.items.slice(0, 60) : [];
+  const name = String(body.name ?? "").trim().slice(0, 100);
+  const phone = String(body.phone ?? "").trim().slice(0, 30);
+  const email = String(body.email ?? "").trim().slice(0, 150);
+  const city = String(body.city ?? "").trim().slice(0, 100);
+  const address = String(body.address ?? "").trim().slice(0, 200);
+  const notes = String(body.notes ?? "").trim().slice(0, 1000);
 
   if (!items.length) return NextResponse.json({ error: "הסל ריק" }, { status: 400 });
   if (!name || !phone) return NextResponse.json({ error: "נא למלא שם וטלפון" }, { status: 400 });

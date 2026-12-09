@@ -22,8 +22,9 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
 
   return (
     <div className="p-card">
-      <Link href={`/p/${product.id}`}>
+      <Link href={`/p/${product.id}`} tabIndex={-1} aria-hidden="true">
         <ProductPh
+          decorative
           id={product.id}
           name={product.name}
           gradientIndex={product.gradientIndex}
@@ -33,7 +34,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
           isNew={product.badge === "חדש"}
         />
       </Link>
-      <button className="heart" aria-label="שמירה למועדפים">
+      <button className="heart" aria-label={`שמירה למועדפים: ${product.name}`} type="button">
         <HeartIcon />
       </button>
       <div className="p-b">
@@ -42,8 +43,8 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
           {product.name}
         </Link>
         {product.ratingCount ? (
-          <div className="stars">
-            {"★".repeat(Math.round(product.rating))}
+          <div className="stars" role="img" aria-label={`דירוג ${product.rating} מתוך 5, ${product.ratingCount} חוות דעת`}>
+            <span aria-hidden="true" style={{ margin: 0, color: "inherit" }}>{"★".repeat(Math.round(product.rating))}</span>
             <span>
               {product.rating} ({product.ratingCount})
             </span>
@@ -62,7 +63,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
             </>
           ) : null}
         </div>
-        <button className="qa" onClick={quickAdd}>
+        <button className="qa" onClick={quickAdd} type="button" aria-label={`הוספה מהירה לסל: ${product.name}`}>
           הוספה מהירה
         </button>
       </div>

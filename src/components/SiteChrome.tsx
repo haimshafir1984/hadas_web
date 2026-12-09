@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { BagIcon, BurgerIcon, CloseIcon } from "./icons";
 import Logo from "./Logo";
 import { useCart } from "@/lib/cart-context";
@@ -12,10 +12,31 @@ export default function SiteChrome({ categories }: { categories: NavCategory[] }
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const { count } = useCart();
+  const burger = useRef<HTMLButtonElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  const drawer = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    // React 18 does not pass the `inert` attribute through, so set it by hand: keeps the closed drawer out of tab order
+    drawer.current?.toggleAttribute("inert", !open);
+  }, [open]);
+  useEffect(() => {
+    if (open) {
+      closeBtn.current?.focus();
+      const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+      document.addEventListener("keydown", onKey);
+      return () => document.removeEventListener("keydown", onKey);
+    }
+    if (wasOpen.current) burger.current?.focus();
+  }, [open]);
+  useEffect(() => {
+    wasOpen.current = open;
+  }, [open]);
 
   const isOn = (href: string) => pathname === href;
 
@@ -79,9 +100,11 @@ export default function SiteChrome({ categories }: { categories: NavCategory[] }
               {count > 0 && <span className="bagn">{count}</span>}
             </Link>
             <button
+              ref={burger}
               className="micon burger"
               aria-label="תפריט"
               aria-expanded={open}
+              aria-controls="site-drawer"
               onClick={() => setOpen((o) => !o)}
             >
               <BurgerIcon />
@@ -90,17 +113,17 @@ export default function SiteChrome({ categories }: { categories: NavCategory[] }
         </div>
       </header>
 
-      <div className={`drawer-backdrop ${open ? "show" : ""}`} onClick={() => setOpen(false)} />
-      <aside className={`drawer ${open ? "show" : ""}`} aria-hidden={!open}>
+      <div className={`drawer-backdrop ${open ? "show" : ""}`} onClick={() => setOpen(false)} aria-hidden="true" />
+      <aside id="site-drawer" className={`drawer ${open ? "show" : ""}`} aria-label="תפריט" ref={drawer}>
         <div className="drawer-head">
           <Link className="mlogo" href="/" onClick={() => setOpen(false)}>
             <Logo height={40} />
           </Link>
-          <button className="micon" aria-label="סגירה" onClick={() => setOpen(false)}>
+          <button ref={closeBtn} className="micon" aria-label="סגירה" onClick={() => setOpen(false)}>
             <CloseIcon />
           </button>
         </div>
-        <nav className="drawer-nav">
+        <nav className="drawer-nav" aria-label="ראשי (מובייל)">
           <Link className={`dn-link ${isOn("/") ? "on" : ""}`} href="/" onClick={() => setOpen(false)}>
             דף הבית
           </Link>

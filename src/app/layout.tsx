@@ -9,7 +9,7 @@ import { ToastProvider } from "@/lib/toast-context";
 export async function generateMetadata(): Promise<Metadata> {
   try {
     const t = await getTexts();
-    return { title: t["seo.title"], description: t["seo.description"] };
+    return { title: { default: t["seo.title"], template: "%s · פרפר סגול" }, description: t["seo.description"] };
   } catch {
     return { title: "פרפר סגול · חנות" };
   }

@@ -17,10 +17,11 @@ export function useCartSummary() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ items }),
     })
-      .then((r) => r.json())
-      .then((data: CartSummaryResponse) => {
-        if (!cancelled) setSummary(data);
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: CartSummaryResponse | null) => {
+        if (!cancelled && data) setSummary(data);
       })
+      .catch(() => {})
       .finally(() => {
         if (!cancelled) setLoading(false);
       });

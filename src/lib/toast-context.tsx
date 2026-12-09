@@ -23,7 +23,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ show }}>
       {children}
-      {toast && <div className="toast">{toast.text}</div>}
+      <div role="status" aria-live="polite">
+        {toast && <div className="toast">{toast.text}</div>}
+      </div>
     </ToastContext.Provider>
   );
 }

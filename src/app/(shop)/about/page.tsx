@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { getTexts } from "@/lib/site-texts";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "עלינו" };
 
 export const dynamic = "force-dynamic";
 

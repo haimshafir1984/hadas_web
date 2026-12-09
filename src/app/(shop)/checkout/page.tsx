@@ -56,24 +56,24 @@ export default function CheckoutPage() {
       <p style={{ color: "var(--ink-2)", marginTop: 0 }}>ההזמנה מגיעה למייל של פרפר סגול. נחזור אלייך לאישור לפני החיוב.</p>
       <div className="checkout-fields">
         <label style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--ink-2)" }}>
-          שם מלא
-          <input style={inputStyle} value={form.name} onChange={set("name")} />
+          שם מלא (חובה)
+          <input style={inputStyle} value={form.name} onChange={set("name")} autoComplete="name" required aria-required="true" />
         </label>
         <label style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--ink-2)" }}>
-          טלפון
-          <input style={inputStyle} value={form.phone} onChange={set("phone")} />
+          טלפון (חובה)
+          <input style={inputStyle} value={form.phone} onChange={set("phone")} type="tel" inputMode="tel" autoComplete="tel" required aria-required="true" />
         </label>
         <label style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--ink-2)" }}>
           דוא״ל
-          <input style={inputStyle} value={form.email} onChange={set("email")} />
+          <input style={inputStyle} value={form.email} onChange={set("email")} type="email" inputMode="email" autoComplete="email" />
         </label>
         <label style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--ink-2)" }}>
           עיר
-          <input style={inputStyle} value={form.city} onChange={set("city")} />
+          <input style={inputStyle} value={form.city} onChange={set("city")} autoComplete="address-level2" />
         </label>
         <label style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--ink-2)" }}>
           רחוב ומספר
-          <input style={inputStyle} value={form.address} onChange={set("address")} />
+          <input style={inputStyle} value={form.address} onChange={set("address")} autoComplete="street-address" />
         </label>
         <label style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--ink-2)" }}>
           הערות לשליח

@@ -9,12 +9,14 @@ type Props = {
   sale?: boolean;
   isNew?: boolean;
   className?: string;
+  /** duplicate/adjacent image whose name is already announced next to it */
+  decorative?: boolean;
 };
 
 // Renders the uploaded product photo when one exists; otherwise falls back to
 // the prototype's gradient-placeholder look so the catalog never looks broken
 // while the real photo library is still being filled in.
-export default function ProductPh({ id, name, gradientIndex, imageUrl, badge, sale, isNew, className }: Props) {
+export default function ProductPh({ id, name, gradientIndex, imageUrl, badge, sale, isNew, className, decorative }: Props) {
   const [from, to] = gradientFor(gradientIndex, id);
   return (
     <div
@@ -24,9 +26,9 @@ export default function ProductPh({ id, name, gradientIndex, imageUrl, badge, sa
       {badge && <span className={`rib ${sale ? "sale" : ""} ${isNew ? "new" : ""}`}>{badge}</span>}
       {imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={imageUrl} alt={name} />
+        <img src={imageUrl} alt={decorative ? "" : name} />
       ) : (
-        <span className="glyph">{name}</span>
+        <span className="glyph" aria-hidden={decorative || undefined}>{name}</span>
       )}
     </div>
   );
