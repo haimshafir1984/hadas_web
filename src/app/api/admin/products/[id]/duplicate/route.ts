@@ -30,7 +30,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
       sortOrder: p.sortOrder,
       gradientIndex: p.gradientIndex,
       extraCategories: { connect: p.extraCategories.map((c) => ({ id: c.id })) },
-      images: { create: p.images.map((i) => ({ url: i.url, order: i.order })) },
+      images: { create: p.images.map((i) => ({ url: i.url, order: i.order, color: i.color })) },
     },
   });
   return NextResponse.json({ id: copy.id });

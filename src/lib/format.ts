@@ -87,3 +87,44 @@ export const PALETTE_NAMES: Record<string, string> = {
   "#FFFFFF": "לבן",
   "#7A4A22": "חום",
 };
+
+// English names, for image file names and Excel.
+const COLOR_NAMES_EN: Record<string, string> = {
+  cream: "#F4EFE9",
+  offwhite: "#F4EFE9",
+  ivory: "#F4EFE9",
+  black: "#2B2330",
+  beige: "#D8C3B4",
+  nude: "#D8C3B4",
+  skin: "#D8C3B4",
+  gray: "#8E9AA8",
+  grey: "#8E9AA8",
+  pink: "#C9A3AF",
+  dustypink: "#C9A3AF",
+  antiquepink: "#C9A3AF",
+  purple: "#6D2E9E",
+  violet: "#6D2E9E",
+  green: "#0E8F6F",
+  red: "#E23A5E",
+  blue: "#243B6B",
+  navy: "#243B6B",
+  mustard: "#B26A00",
+  orange: "#B26A00",
+  white: "#FFFFFF",
+  brown: "#7A4A22",
+};
+
+// spelling differences that should not matter: case, spaces, hyphens, geresh
+const colorKey = (name: string) => name.toLowerCase().replace(/[\s\-_'׳’`"״]/g, "");
+const COLOR_LOOKUP = new Map(
+  Object.entries({ ...COLOR_NAMES, ...COLOR_NAMES_EN }).map(([name, hex]) => [colorKey(name), hex]),
+);
+
+/** Palette hex for a Hebrew or English colour name, or null if unknown. */
+export function colorFromName(name: string): string | null {
+  return COLOR_LOOKUP.get(colorKey(name)) ?? null;
+}
+
+export function colorName(hex: string): string {
+  return PALETTE_NAMES[hex] ?? hex;
+}

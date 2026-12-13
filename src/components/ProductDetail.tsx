@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/lib/cart-context";
 import { useToast } from "@/lib/toast-context";
-import { discountPct, nis } from "@/lib/format";
+import { colorName, discountPct, nis } from "@/lib/format";
 import ProductPh from "./ProductPh";
 import ProductCard from "./ProductCard";
 import TiltCard from "./TiltCard";
@@ -40,7 +40,7 @@ export type ProductDetailData = {
   outOfStockSizes: string[];
   badge: string | null;
   gradientIndex: number;
-  images: { url: string }[];
+  images: { url: string; color?: string | null }[];
 };
 
 export default function ProductDetail({
@@ -53,7 +53,10 @@ export default function ProductDetail({
   content: ProductContent;
 }) {
   const firstAvailableSize = product.sizes.find((s) => !product.outOfStockSizes.includes(s)) ?? product.sizes[0];
-  const [color, setColor] = useState(product.colors[0]);
+  // open on a colour that actually has a picture
+  const [color, setColor] = useState(
+    () => product.colors.find((c) => product.images.some((i) => i.color === c)) ?? product.colors[0],
+  );
   const [size, setSize] = useState(firstAvailableSize);
   const [qty, setQty] = useState(1);
   const [tab, setTab] = useState(0);
@@ -81,7 +84,12 @@ export default function ProductDetail({
     };
   }, []);
 
-  const image = product.images[0]?.url;
+  // the chosen colour's pictures; else the general ones; else whatever exists
+  const ofColor = product.images.filter((i) => i.color === color);
+  const general = product.images.filter((i) => !i.color);
+  const shown = ofColor.length ? ofColor : general.length ? general : product.images.slice(0, 1);
+  const image = shown[0]?.url;
+  const alt = ofColor.length ? `${product.name} בצבע ${colorName(color)}` : product.name;
 
   return (
     <div className="wrap">
@@ -92,10 +100,11 @@ export default function ProductDetail({
       <div className="pdp">
         <div className="gal">
           <TiltCard className="tilt-hero">
-            <ProductPh id={product.id} name={product.name} gradientIndex={product.gradientIndex} imageUrl={image} />
+            <ProductPh id={product.id} name={alt} gradientIndex={product.gradientIndex} imageUrl={image} />
           </TiltCard>
-          <ProductPh decorative id={product.id} name={product.name} gradientIndex={product.gradientIndex} imageUrl={image} />
-          <ProductPh decorative id={product.id} name={product.name} gradientIndex={product.gradientIndex} imageUrl={image} />
+          {shown.slice(1).map((i, n) => (
+            <ProductPh key={i.url} id={product.id} name={`${alt} — תמונה ${n + 2}`} gradientIndex={product.gradientIndex} imageUrl={i.url} />
+          ))}
         </div>
         <div className="pdp-info">
           <div style={{ fontSize: 13, color: "var(--ink-2)", fontWeight: 500 }}>{product.categoryName}</div>
@@ -134,7 +143,7 @@ export default function ProductDetail({
           )}
 
           <div className="lbl">
-            <span id="lbl-color">צבע</span>
+            <span id="lbl-color">צבע: {colorName(color)}</span>
           </div>
           <div className="swatches" role="group" aria-labelledby="lbl-color">
             {product.colors.map((c, i) => (
@@ -142,7 +151,8 @@ export default function ProductDetail({
                 key={c + i}
                 className={`sw ${color === c ? "on" : ""}`}
                 style={{ background: c }}
-                aria-label={`צבע ${i + 1}`}
+                aria-label={colorName(c)}
+                title={colorName(c)}
                 aria-pressed={color === c}
                 onClick={() => setColor(c)}
                 type="button"

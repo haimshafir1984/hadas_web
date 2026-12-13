@@ -49,7 +49,7 @@ async function handlePut(req: NextRequest, { params }: { params: Promise<{ id: s
     await prisma.productImage.deleteMany({ where: { productId: id } });
     if (body.imageUrls.length) {
       await prisma.productImage.createMany({
-        data: body.imageUrls.map((url: string, order: number) => ({ url, order, productId: id })),
+        data: body.imageUrls.map((url: string, order: number) => ({ url, order, productId: id, color: body.imageColors?.[url] || null })),
       });
     }
   }

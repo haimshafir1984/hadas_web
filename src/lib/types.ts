@@ -44,7 +44,7 @@ export type ProductCardData = {
   ratingCount: number;
   badge: string | null;
   gradientIndex: number;
-  images: { url: string }[];
+  images: { url: string; color?: string | null }[];
   sizes: string[];
   outOfStockSizes: string[];
   colors: string[];

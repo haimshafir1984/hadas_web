@@ -61,6 +61,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           outOfStockSizes: product.outOfStockSizes,
           gradientIndex: product.gradientIndex,
           imageUrls: product.images.map((i) => i.url),
+          imageColors: Object.fromEntries(product.images.flatMap((i) => (i.color ? [[i.url, i.color]] : []))),
           extraCategoryIds: product.extraCategories.map((c) => c.id),
         }}
       />

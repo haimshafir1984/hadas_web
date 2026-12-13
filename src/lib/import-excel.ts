@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 import { prisma } from "@/lib/prisma";
-import { COLOR_NAMES, PALETTE, PALETTE_NAMES } from "@/lib/format";
+import { colorFromName, PALETTE, PALETTE_NAMES } from "@/lib/format";
 import { SIZE_SYSTEMS, getLists, type Lists } from "@/lib/import-lists";
 
 // Column order matters for the generated template. The first header is the one written; the rest are accepted aliases.
@@ -92,7 +92,7 @@ export function parseColors(text: string): { colors: string[]; errors: string[] 
   const colors: string[] = [];
   const errors: string[] = [];
   for (const tok of list(text)) {
-    const hex = tok.startsWith("#") ? tok.toUpperCase() : COLOR_NAMES[tok];
+    const hex = tok.startsWith("#") ? tok.toUpperCase() : colorFromName(tok);
     if (hex && PALETTE.includes(hex)) colors.push(hex);
     else errors.push(`צבע לא מוכר: "${tok}" (אפשר: ${Object.values(PALETTE_NAMES).join(", ")})`);
   }
@@ -476,10 +476,10 @@ export async function buildWorkbook(mode: "template" | "export") {
     "צבע 1-8 ומאפיין 1-4: בכל תא בוחרים ערך אחד מהתפריט, ממלאים רק כמה שצריך. הרכב בד: אפשר כמה ערכים מופרדים ב-;.",
     "סוג המידות: אירופאיות / אמריקאיות / SML. רשימת המידות בתא 'מידות זמינות' מותאמת לסוג שנבחר.",
     "מידות זמינות: רשימה (70B; 70C), \"הכול\" לכל המידות של הסוג, או טווח כמו 70-90 B-D (אירופאי: קפיצות של 5, אמריקאי: קפיצות של 2).",
-    "צבעים: " + colorNames.join(", "),
+    "צבעים (אפשר גם באנגלית): " + colorNames.join(", "),
     'את הרשימות (מותגים, הרכב בד, מאפיינים, מידות) מנהלים באתר בדף "רשימות לאקסל" ומורידים תבנית חדשה.',
     "העמודות האפורות (מחיר לפני הנחה, מלאי, תג, תת-קטגוריה, מידות שאזלו, פעיל) אופציונליות. מלאי ריק במוצר חדש = 10.",
-    'תמונות מעלים אחר כך בדף "העלאת תמונות", כששם הקובץ = מספר הדגם (BR-1001.jpg, BR-1001_2.jpg).',
+    'תמונות מעלים אחר כך בדף "העלאת תמונות", כששם הקובץ = מספר הדגם (BR-1001.jpg, BR-1001_2.jpg). תמונה של צבע מסוים: BR-1001_שחור.jpg או BR-1001_black.jpg.',
   ].forEach((t) => help.addRow([t]));
 
   return wb.xlsx.writeBuffer();

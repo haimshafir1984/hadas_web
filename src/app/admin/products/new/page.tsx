@@ -43,6 +43,7 @@ export default async function NewProductPage() {
           outOfStockSizes: [],
           gradientIndex: 0,
           imageUrls: [],
+          imageColors: {},
           extraCategoryIds: [],
         }}
       />

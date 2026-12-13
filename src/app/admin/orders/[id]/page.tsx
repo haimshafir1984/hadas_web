@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { nis } from "@/lib/format";
+import { colorName, nis } from "@/lib/format";
 import AdminShell from "@/components/admin/AdminShell";
 import OrderStatusSelect from "@/components/admin/OrderStatusSelect";
 import PrintButton from "@/components/admin/PrintButton";
@@ -17,7 +17,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
 
   const raw = (Array.isArray(order.items) ? order.items : []) as RawItem[];
   const ids = [...new Set(raw.map((i) => i.productId ?? i.id).filter((x): x is string => !!x))];
-  const products = ids.length ? await prisma.product.findMany({ where: { id: { in: ids } } }) : [];
+  const products = ids.length ? await prisma.product.findMany({ where: { id: { in: ids } }, include: { images: { orderBy: { order: "asc" } } } }) : [];
   const byId = new Map(products.map((p) => [p.id, p]));
 
   const lines = raw.map((i) => {
@@ -25,7 +25,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
     const p = byId.get(pid);
     const qty = i.qty ?? 1;
     const price = i.priceAtOrder ?? p?.price ?? 0;
-    return { pid, name: i.name ?? p?.name ?? "מוצר שנמחק", exists: !!p, size: i.size ?? "—", color: i.color ?? null, qty, price, sum: price * qty };
+    return { pid, name: i.name ?? p?.name ?? "מוצר שנמחק", exists: !!p, size: i.size ?? "—", color: i.color ?? null, sku: p?.sku ?? null, image: p?.images.find((x) => x.color === i.color)?.url ?? null, qty, price, sum: price * qty };
   });
   const subtotal = lines.reduce((a, l) => a + l.sum, 0);
 
@@ -85,10 +85,15 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
               {lines.map((l, i) => (
                 <tr key={i}>
                   <td style={{ fontWeight: 600 }}>
+                    {l.image && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={l.image} alt="" width={44} height={44} style={{ objectFit: "cover", borderRadius: 8, verticalAlign: "middle", marginInlineEnd: 8 }} />
+                    )}
                     {l.exists ? <Link href={`/admin/products/${l.pid}/edit`}>{l.name}</Link> : l.name}
+                    {l.sku && <span className="mono" style={{ marginInlineStart: 8, fontWeight: 400 }}>{l.sku}</span>}
                   </td>
                   <td>{l.size}</td>
-                  <td>{l.color ? <span style={{ display: "inline-block", width: 16, height: 16, borderRadius: "50%", background: l.color, border: "1px solid var(--line)", verticalAlign: -3 }} /> : "—"}</td>
+                  <td>{l.color ? <span style={{ display: "inline-block", width: 16, height: 16, borderRadius: "50%", background: l.color, border: "1px solid var(--line)", verticalAlign: -3 }} /> : "—"}{l.color ? ` ${colorName(l.color)}` : ""}</td>
                   <td>{l.qty}</td>
                   <td className="mono">{nis(l.price)}</td>
                   <td className="mono">{nis(l.sum)}</td>

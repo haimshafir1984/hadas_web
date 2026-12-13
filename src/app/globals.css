@@ -2406,3 +2406,30 @@ html.a11y-contrast body {
 html.a11y-contrast a {
   text-decoration: underline;
 }
+
+/* product form: room for the order arrows and the colour picker under each picture */
+.upload-thumb.upload-thumb-wide {
+  width: 112px;
+  height: auto;
+}
+.upload-thumb.upload-thumb-wide img {
+  height: 112px;
+}
+.upload-thumb-wide select {
+  width: 100%;
+  font: inherit;
+  font-size: 12px;
+  padding: 3px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+.upload-thumb-wide .mini {
+  position: static;
+  width: auto;
+  height: auto;
+  background: none;
+  color: inherit;
+  border-radius: 6px;
+}

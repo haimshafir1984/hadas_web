@@ -15,7 +15,8 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
 
   const quickAdd = () => {
     const size = product.sizes.find((s) => !product.outOfStockSizes.includes(s)) ?? product.sizes[0] ?? "מידה אחת";
-    const color = product.colors[0] ?? "#F4EFE9";
+    // add the colour shown in the card picture
+    const color = product.images[0]?.color ?? product.colors[0] ?? "#F4EFE9";
     addItem(product.id, size, color, 1);
     show("נוסף לסל ✓");
   };

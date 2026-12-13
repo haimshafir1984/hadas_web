@@ -42,7 +42,7 @@ async function handlePost(req: NextRequest) {
       gradientIndex: Number.isFinite(Number(body.gradientIndex)) ? Number(body.gradientIndex) : 0,
       extraCategories: { connect: extraIds(body).map((id) => ({ id })) },
       images: body.imageUrls?.length
-        ? { create: body.imageUrls.map((url: string, order: number) => ({ url, order })) }
+        ? { create: body.imageUrls.map((url: string, order: number) => ({ url, order, color: body.imageColors?.[url] || null })) }
         : undefined,
     },
   });

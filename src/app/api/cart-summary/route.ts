@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   const products = ids.length
     ? await prisma.product.findMany({
         where: { id: { in: ids } },
-        include: { images: { orderBy: { order: "asc" }, take: 1 } },
+        include: { images: { orderBy: { order: "asc" } } },
       })
     : [];
   const byId = new Map(products.map((p) => [p.id, p]));
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
         price: p.price,
         lineTotal: p.price * item.qty,
         gradientIndex: p.gradientIndex,
-        image: p.images[0]?.url ?? null,
+        image: (p.images.find((i) => i.color === item.color) ?? p.images.find((i) => !i.color) ?? p.images[0])?.url ?? null,
       };
     })
     .filter((l): l is NonNullable<typeof l> => l !== null);

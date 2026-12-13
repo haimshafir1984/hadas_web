@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { GRAD, PALETTE, SIZE_KITS } from "@/lib/format";
+import { GRAD, PALETTE, SIZE_KITS, colorName } from "@/lib/format";
 import type { NavCategory } from "@/lib/types";
 
 const BRA_BANDS = ["65", "70", "75", "80", "85", "90", "95", "100", "105", "110"];
@@ -42,6 +42,8 @@ export type ProductFormValue = {
   outOfStockSizes: string[];
   gradientIndex: number;
   imageUrls: string[];
+  /** url -> palette hex; missing = general image */
+  imageColors: Record<string, string>;
   extraCategoryIds: string[];
 };
 
@@ -302,7 +304,7 @@ export default function ProductForm({
           {value.imageUrls.length > 0 && (
             <div className="upload-thumbs">
               {value.imageUrls.map((url, idx) => (
-                <div className="upload-thumb" key={url}>
+                <div className="upload-thumb upload-thumb-wide" key={url}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={url} alt="" />
                   <button type="button" onClick={() => removeImage(url)} aria-label="הסרה">
@@ -317,6 +319,18 @@ export default function ProductForm({
                       ◀
                     </button>
                   </div>
+                  <select
+                    aria-label={`הצבע בתמונה ${idx + 1}`}
+                    value={value.imageColors[url] ?? ""}
+                    onChange={(e) => set("imageColors", { ...value.imageColors, [url]: e.target.value })}
+                  >
+                    <option value="">כללי</option>
+                    {PALETTE.filter((c) => value.colors.includes(c) || value.imageColors[url] === c).map((c) => (
+                      <option key={c} value={c}>
+                        {colorName(c)}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               ))}
             </div>
@@ -364,7 +378,9 @@ export default function ProductForm({
                 type="button"
                 className={value.colors.includes(c) ? "on" : ""}
                 style={{ background: c }}
-                aria-label={`צבע ${c}`}
+                aria-label={colorName(c)}
+                title={colorName(c)}
+                aria-pressed={value.colors.includes(c)}
                 onClick={() => toggleColor(c)}
               />
             ))}

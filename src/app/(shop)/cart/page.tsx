@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCart } from "@/lib/cart-context";
 import { useCartSummary } from "@/lib/useCartSummary";
-import { nis } from "@/lib/format";
+import { colorName, nis } from "@/lib/format";
 import ProductPh from "@/components/ProductPh";
 
 export default function CartPage() {
@@ -59,7 +59,7 @@ export default function CartPage() {
                       verticalAlign: -1,
                     }}
                   />{" "}
-                  · כמות {line.qty}
+                  {colorName(line.color)} · כמות {line.qty}
                 </div>
                 <button
                   style={{ background: "none", border: 0, padding: 0, marginTop: 6, color: "var(--coral)", fontSize: 13, fontWeight: 600 }}
