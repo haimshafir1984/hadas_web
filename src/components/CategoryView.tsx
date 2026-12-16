@@ -1,3 +1,4 @@
+import { isShapewear, shapewearLinksOn } from "@/lib/shapewear";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -144,6 +145,7 @@ export default async function CategoryView({ catId, subId, query = {} }: { catId
   const products = applyView(allProducts, query);
   const base = subId ? `/c/${category.id}/${subId}` : `/c/${category.id}`;
   const title = activeSub ? activeSub.name : category.name;
+  const showShapeLinks = (isShapewear(activeSub?.name) || isShapewear(activeTop?.name)) && shapewearLinksOn(await getTexts());
 
   return (
     <div className="wrap category-page category-page-modern">
@@ -158,6 +160,12 @@ export default async function CategoryView({ catId, subId, query = {} }: { catId
         </div>
         <span className="count">{products.length} פריטים</span>
       </div>
+      {showShapeLinks && (
+        <div className="shape-links">
+          <Link className="btn-v" href="/shapewear/quiz">שאלון התאמת מחטב</Link>
+          <Link className="btn-o" href="/shapewear/measure" style={{ color: "var(--violet)" }}>איך למדוד למחטב</Link>
+        </div>
+      )}
       <div className="filters">
         <Link className={`fchip ${!subId ? "on" : ""}`} href={`/c/${category.id}`}>
           הכול

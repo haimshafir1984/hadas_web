@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import ProductDetail from "@/components/ProductDetail";
 import type { ProductCardData } from "@/lib/types";
 import { getTexts } from "@/lib/site-texts";
+import { isShapewear, shapewearLinksOn } from "@/lib/shapewear";
 import { lines, parseReviews, parseTable } from "@/lib/text-parse";
 import type { Metadata } from "next";
 
@@ -19,7 +20,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const product = await prisma.product.findUnique({
     where: { id },
-    include: { category: true, images: { orderBy: { order: "asc" } } },
+    include: { category: true, subcategory: true, images: { orderBy: { order: "asc" } } },
   });
   if (!product || !product.isActive) notFound();
 
@@ -68,6 +69,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         badge: product.badge,
         gradientIndex: product.gradientIndex,
         images: product.images,
+        shapewearLinks: isShapewear(product.subcategory?.name) && shapewearLinksOn(t),
       }}
       related={related}
       content={{

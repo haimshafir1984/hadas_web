@@ -41,6 +41,7 @@ export type ProductDetailData = {
   badge: string | null;
   gradientIndex: number;
   images: { url: string; color?: string | null }[];
+  shapewearLinks?: boolean;
 };
 
 export default function ProductDetail({
@@ -182,6 +183,13 @@ export default function ProductDetail({
               );
             })}
           </div>
+
+          {product.shapewearLinks && (
+            <div className="shape-links" style={{ marginBlock: "12px 0" }}>
+              <Link href="/shapewear/measure" style={{ color: "var(--violet)", textDecoration: "underline" }}>איך למדוד למחטב</Link>
+              <Link href="/shapewear/quiz" style={{ color: "var(--violet)", textDecoration: "underline" }}>לא בטוחה? שאלון התאמה</Link>
+            </div>
+          )}
 
           <div className="buy">
             <div className="qty">
