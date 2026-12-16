@@ -2439,9 +2439,6 @@ html.a11y-contrast a {
   max-width: 720px;
   padding-bottom: 70px;
 }
-.shape-page.wide {
-  max-width: 920px;
-}
 .shape-page h1 {
   font-size: clamp(26px, 4vw, 34px);
   color: var(--violet-ink);
@@ -2545,21 +2542,24 @@ html.a11y-contrast a {
   justify-content: center;
   margin-top: 20px;
 }
-.shape-measure {
-  display: grid;
-  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
-  margin-block: 18px 26px;
-}
-.shape-figure {
+.shape-guide-img {
+  display: block;
   width: 100%;
+  max-width: 640px;
   height: auto;
-  background: var(--card);
-  border: 1px solid var(--line);
+  margin: 16px auto;
   border-radius: 18px;
-  padding: 10px;
-  direction: ltr;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.shape-text summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--violet);
+  padding-block: 8px;
+}
+.shape-text h2 {
+  font-size: 20px;
 }
 .shape-steps {
   list-style: none;
@@ -2582,13 +2582,4 @@ html.a11y-contrast a {
   flex-wrap: wrap;
   gap: 10px;
   margin-block: 0 18px;
-}
-@media (max-width: 700px) {
-  .shape-measure {
-    grid-template-columns: 1fr;
-  }
-  .shape-figure {
-    max-width: 320px;
-    margin-inline: auto;
-  }
 }
