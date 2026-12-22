@@ -68,6 +68,15 @@ export default function ProductDetail({
   const low = product.stock <= 6;
   const isBra = product.categoryId === "bras" && product.sizes.length > 6;
 
+  // The generic clothing table (XS-XXL) says nothing about numeric sizes such as skirts 1-8, so it is hidden for them
+  const hasSizeTable = isBra || product.sizes.some((sz) => content.clothingRows.some((r) => r[0] === sz));
+  const tabs = [
+    { i: 0, label: "מאפיינים" },
+    ...(hasSizeTable ? [{ i: 1, label: "טבלת מידות" }] : []),
+    { i: 2, label: "משלוח והחזרה" },
+    ...(content.reviews.length ? [{ i: 3, label: `חוות דעת (${content.reviews.length})` }] : []),
+  ];
+
   const doAdd = () => {
     if (!size) {
       show("נא לבחור מידה");
@@ -216,17 +225,27 @@ export default function ProductDetail({
           </div>
 
           <div className="tabs" role="tablist" aria-label="פרטי המוצר">
-            {["מאפיינים", "טבלת מידות", "משלוח והחזרה", ...(content.reviews.length ? [`חוות דעת (${content.reviews.length})`] : [])].map((t, i) => (
-              <button key={t} id={`tab-${i}`} role="tab" aria-selected={tab === i} aria-controls={`tabp-${i}`} tabIndex={tab === i ? 0 : -1} className={`tab ${tab === i ? "on" : ""}`} onClick={() => setTab(i)} onKeyDown={(e) => {
-                const n = e.currentTarget.parentElement?.children.length ?? 0;
-                const d = e.key === "ArrowLeft" ? 1 : e.key === "ArrowRight" ? -1 : 0; // RTL: left = next
-                if (!d || !n) return;
-                e.preventDefault();
-                const j = (i + d + n) % n;
-                setTab(j);
-                (e.currentTarget.parentElement?.children[j] as HTMLElement).focus();
-              }} type="button">
-                {t}
+            {tabs.map((t, pos) => (
+              <button
+                key={t.i}
+                id={`tab-${t.i}`}
+                role="tab"
+                aria-selected={tab === t.i}
+                aria-controls={`tabp-${t.i}`}
+                tabIndex={tab === t.i ? 0 : -1}
+                className={`tab ${tab === t.i ? "on" : ""}`}
+                onClick={() => setTab(t.i)}
+                onKeyDown={(e) => {
+                  const d = e.key === "ArrowLeft" ? 1 : e.key === "ArrowRight" ? -1 : 0; // RTL: left = next
+                  if (!d) return;
+                  e.preventDefault();
+                  const j = (pos + d + tabs.length) % tabs.length;
+                  setTab(tabs[j].i);
+                  (e.currentTarget.parentElement?.children[j] as HTMLElement).focus();
+                }}
+                type="button"
+              >
+                {t.label}
               </button>
             ))}
           </div>

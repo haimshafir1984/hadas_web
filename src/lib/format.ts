@@ -47,6 +47,7 @@ export const SIZE_KITS: Record<string, string> = {
   חזיות: BRA_SIZES.join(","),
   ביגוד: CLOTHING_SIZES.join(","),
   נערות: "XS,S,M,L",
+  "חצאיות (1-8)": "1,2,3,4,5,6,7,8",
   "מידה אחת": "מידה אחת",
 };
 

@@ -9,6 +9,7 @@ export const LIST_DEFS = [
   { key: "sizesEU", label: "מידות אירופאיות" },
   { key: "sizesUS", label: "מידות אמריקאיות" },
   { key: "sizesSML", label: "מידות SML" },
+  { key: "sizesNum", label: "מידות מספריות (חצאיות ועוד)" },
 ] as const;
 
 export type ListKey = (typeof LIST_DEFS)[number]["key"];
@@ -18,6 +19,7 @@ export const SIZE_SYSTEMS = [
   { name: "אירופאיות", key: "sizesEU" as const, step: 5 },
   { name: "אמריקאיות", key: "sizesUS" as const, step: 2 },
   { name: "SML", key: "sizesSML" as const, step: 0 },
+  { name: "מספרים", key: "sizesNum" as const, step: 1 },
 ];
 
 const US_SIZES = ["32", "34", "36", "38", "40"].flatMap((b) => ["A", "B", "C", "D", "DD"].map((c) => b + c));
@@ -29,6 +31,7 @@ export const DEFAULT_LISTS: Lists = {
   sizesEU: BRA_SIZES,
   sizesUS: US_SIZES,
   sizesSML: CLOTHING_SIZES,
+  sizesNum: Array.from({ length: 12 }, (_, i) => String(i + 1)),
 };
 
 export async function getLists(): Promise<Lists> {

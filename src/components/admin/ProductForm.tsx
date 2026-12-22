@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GRAD, PALETTE, SIZE_KITS, colorName } from "@/lib/format";
+import { parseSizeList } from "@/lib/size-input";
 import type { NavCategory } from "@/lib/types";
 
 const BRA_BANDS = ["65", "70", "75", "80", "85", "90", "95", "100", "105", "110"];
@@ -57,6 +58,9 @@ export default function ProductForm({
   const router = useRouter();
   const isNew = !initial.id;
   const [value, setValue] = useState(initial);
+  // raw text of the size fields, kept apart from the parsed arrays so typing a comma is not swallowed
+  const [sizesText, setSizesText] = useState(initial.sizes.join(", "));
+  const [outText, setOutText] = useState(initial.outOfStockSizes.join(", "));
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
@@ -95,11 +99,11 @@ export default function ProductForm({
     const sizes = BRA_BANDS.filter((band) => bands.has(band)).flatMap((band) =>
       BRA_CUPS.filter((cup) => cups.has(cup)).map((cup) => `${band}${cup}`),
     );
-    setValue((cur) => ({
-      ...cur,
-      sizes,
-      outOfStockSizes: cur.outOfStockSizes.filter((size) => sizes.includes(size)),
-    }));
+    setValue((cur) => {
+      const out = cur.outOfStockSizes.filter((size) => sizes.includes(size));
+      setOutText(out.join(", "));
+      return { ...cur, sizes, outOfStockSizes: out };
+    });
   };
 
   const onFilesChosen = async (files: FileList | null) => {
@@ -452,11 +456,25 @@ export default function ProductForm({
             <>
               <div className="rowin">
                 <input
-                  value={value.sizes.join(",")}
-                  onChange={(e) => set("sizes", e.target.value.split(",").map((x) => x.trim()).filter(Boolean))}
+                  value={sizesText}
+                  placeholder="למשל: 1,2,3,4 או טווח 1-8 או S,M,L"
+                  onChange={(e) => {
+                    setSizesText(e.target.value);
+                    set("sizes", parseSizeList(e.target.value));
+                  }}
+                  onBlur={() => setSizesText(value.sizes.join(", "))}
                 />
                 {Object.keys(SIZE_KITS).map((k) => (
-                  <button key={k} type="button" className="mini" onClick={() => set("sizes", SIZE_KITS[k].split(","))}>
+                  <button
+                    key={k}
+                    type="button"
+                    className="mini"
+                    onClick={() => {
+                      const list = SIZE_KITS[k].split(",");
+                      setSizesText(list.join(", "));
+                      set("sizes", list);
+                    }}
+                  >
                     {k}
                   </button>
                 ))}
@@ -469,8 +487,12 @@ export default function ProductForm({
             מידות שאזלו <span className="hint">(מופרדות בפסיק, יוצגו מחוקות)</span>
           </label>
           <input
-            value={value.outOfStockSizes.join(",")}
-            onChange={(e) => set("outOfStockSizes", e.target.value.split(",").map((x) => x.trim()).filter(Boolean))}
+            value={outText}
+            onChange={(e) => {
+              setOutText(e.target.value);
+              set("outOfStockSizes", parseSizeList(e.target.value));
+            }}
+            onBlur={() => setOutText(value.outOfStockSizes.join(", "))}
           />
         </div>
 

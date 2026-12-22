@@ -66,8 +66,13 @@ export function expandSizes(text: string, all: string[], step: number): { sizes:
   for (const tok of list(text)) {
     if (tok === "הכול" || tok === "הכל") out.push(...all);
     else {
+      const plain = tok.match(/^(\d{1,3})\s*-\s*(\d{1,3})$/);
       const m = tok.toUpperCase().match(/^(\d{2})\s*-\s*(\d{2})\s*([A-Z]{1,2})\s*-\s*([A-Z]{1,2})$/);
-      if (m && step > 0) {
+      if (plain && step === 1) {
+        const [a, b] = [Number(plain[1]), Number(plain[2])];
+        if (b < a) errors.push(`טווח מידות לא תקין: ${tok}`);
+        else for (let n = a; n <= b; n++) out.push(String(n));
+      } else if (m && step > 1) {
         const [a, b] = [Number(m[1]), Number(m[2])];
         const c1 = CUPS.indexOf(m[3]);
         const c2 = CUPS.indexOf(m[4]);
@@ -418,6 +423,7 @@ export async function buildWorkbook(mode: "template" | "export") {
     { title: "מידות אירופאיות", values: lists.sizesEU },
     { title: "מידות אמריקאיות", values: lists.sizesUS },
     { title: "מידות SML", values: lists.sizesSML },
+    { title: "מידות מספריות", values: lists.sizesNum },
     { title: "סוגי מידות", values: SIZE_SYSTEMS.map((s) => s.name) },
   ];
   listCols.forEach((c, i) => {
@@ -430,7 +436,7 @@ export async function buildWorkbook(mode: "template" | "export") {
   const lookupCol = listCols.length + 2;
   ls.getCell(1, lookupCol).value = "סוג";
   ls.getCell(1, lookupCol + 1).value = "טווח";
-  const rangeNames = ["sizes_eu", "sizes_us", "sizes_sml"];
+  const rangeNames = ["sizes_eu", "sizes_us", "sizes_sml", "sizes_num"];
   SIZE_SYSTEMS.forEach((s, i) => {
     ls.getCell(i + 2, lookupCol).value = s.name;
     ls.getCell(i + 2, lookupCol + 1).value = rangeNames[i];
@@ -465,7 +471,7 @@ export async function buildWorkbook(mode: "template" | "export") {
   for (let i = 1; i <= 4; i++) dv(`attr${i}`, rangeOf("מאפיינים"), true);
   if (lists.brands.length) dv("brand", rangeOf("מותגים"), true);
   dv("sizeSystem", rangeOf("סוגי מידות"), true);
-  const lookup = `'רשימות'!$${colLetter(lookupCol)}$2:$${colLetter(lookupCol + 1)}$4`;
+  const lookup = `'רשימות'!$${colLetter(lookupCol)}$2:$${colLetter(lookupCol + 1)}$5`;
   dv("sizes", `INDIRECT(VLOOKUP($${keyCol("sizeSystem")}2,${lookup},2,FALSE))`, false);
 
   const help = wb.addWorksheet("הוראות", { views: [{ rightToLeft: true }] });
@@ -474,8 +480,8 @@ export async function buildWorkbook(mode: "template" | "export") {
     'שורה אחת לכל מוצר בגיליון "מוצרים". מספר דגם הוא חובה וייחודי — דגם שכבר קיים באתר יעדכן את המוצר, דגם חדש ייצור מוצר.',
     "קטגוריה 1-4: בכל תא בוחרים ערך מהתפריט (עד 4 לכל מוצר). קטגוריה 1 היא הראשית. אפשר לבחור גם תת-קטגוריה (למשל הנקה) והמוצר ישויך אליה.",
     "צבע 1-8 ומאפיין 1-4: בכל תא בוחרים ערך אחד מהתפריט, ממלאים רק כמה שצריך. הרכב בד: אפשר כמה ערכים מופרדים ב-;.",
-    "סוג המידות: אירופאיות / אמריקאיות / SML. רשימת המידות בתא 'מידות זמינות' מותאמת לסוג שנבחר.",
-    "מידות זמינות: רשימה (70B; 70C), \"הכול\" לכל המידות של הסוג, או טווח כמו 70-90 B-D (אירופאי: קפיצות של 5, אמריקאי: קפיצות של 2).",
+    "סוג המידות: אירופאיות / אמריקאיות / SML / מספרים (חצאיות: 1-8). רשימת המידות בתא 'מידות זמינות' מותאמת לסוג שנבחר.",
+    "מידות זמינות: רשימה (70B; 70C), \"הכול\" לכל המידות של הסוג, או טווח כמו 70-90 B-D (אירופאי: קפיצות של 5, אמריקאי: קפיצות של 2). במספרים: 1-8 או 1; 2; 3.",
     "צבעים (אפשר גם באנגלית): " + colorNames.join(", "),
     'את הרשימות (מותגים, הרכב בד, מאפיינים, מידות) מנהלים באתר בדף "רשימות לאקסל" ומורידים תבנית חדשה.',
     "העמודות האפורות (מחיר לפני הנחה, מלאי, תג, תת-קטגוריה, מידות שאזלו, פעיל) אופציונליות. מלאי ריק במוצר חדש = 10.",
