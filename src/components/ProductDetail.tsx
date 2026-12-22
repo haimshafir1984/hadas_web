@@ -5,9 +5,8 @@ import Link from "next/link";
 import { useCart } from "@/lib/cart-context";
 import { useToast } from "@/lib/toast-context";
 import { colorName, discountPct, nis } from "@/lib/format";
-import ProductPh from "./ProductPh";
+import ProductGallery from "./ProductGallery";
 import ProductCard from "./ProductCard";
-import TiltCard from "./TiltCard";
 import { BraSizeTable, ClothingSizeTable } from "./SizeCharts";
 import { CheckIcon } from "./icons";
 import type { ProductCardData } from "@/lib/types";
@@ -97,8 +96,8 @@ export default function ProductDetail({
   // the chosen colour's pictures; else the general ones; else whatever exists
   const ofColor = product.images.filter((i) => i.color === color);
   const general = product.images.filter((i) => !i.color);
-  const shown = ofColor.length ? ofColor : general.length ? general : product.images.slice(0, 1);
-  const image = shown[0]?.url;
+  // the colour's own pictures, else the general ones, else everything, all paged through in the gallery
+  const shown = ofColor.length ? ofColor : general.length ? general : product.images;
   const alt = ofColor.length ? `${product.name} בצבע ${colorName(color)}` : product.name;
 
   return (
@@ -109,12 +108,13 @@ export default function ProductDetail({
       </div>
       <div className="pdp">
         <div className="gal">
-          <TiltCard className="tilt-hero">
-            <ProductPh id={product.id} name={alt} gradientIndex={product.gradientIndex} imageUrl={image} />
-          </TiltCard>
-          {shown.slice(1).map((i, n) => (
-            <ProductPh key={i.url} id={product.id} name={`${alt} — תמונה ${n + 2}`} gradientIndex={product.gradientIndex} imageUrl={i.url} />
-          ))}
+          <ProductGallery
+            key={ofColor.length ? color : "all"}
+            id={product.id}
+            name={alt}
+            gradientIndex={product.gradientIndex}
+            images={shown}
+          />
         </div>
         <div className="pdp-info">
           <div style={{ fontSize: 13, color: "var(--ink-2)", fontWeight: 500 }}>{product.categoryName}</div>
@@ -144,7 +144,7 @@ export default function ProductDetail({
             {low ? `נותרו ${product.stock} יחידות במלאי` : "במלאי — נשלח תוך יום עסקים"}
           </div>
           <p style={{ color: "var(--ink-2)", marginTop: 12 }}>{product.description}</p>
-          {(product.brand || product.fabrics?.length) && (
+          {(!!product.brand || !!product.fabrics?.length) && (
             <p style={{ color: "var(--ink-2)", fontSize: 14, margin: "6px 0 0" }}>
               {product.brand && <>מותג: {product.brand}</>}
               {product.brand && product.fabrics?.length ? " · " : ""}
