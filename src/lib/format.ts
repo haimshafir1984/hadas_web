@@ -36,6 +36,7 @@ export const PALETTE = [
   "#B26A00",
   "#FFFFFF",
   "#7A4A22",
+  "#5C7EA3",
 ];
 
 const BAND = ["70", "75", "80", "85", "90", "95"];
@@ -71,6 +72,9 @@ export const COLOR_NAMES: Record<string, string> = {
   כתום: "#B26A00",
   לבן: "#FFFFFF",
   חום: "#7A4A22",
+  גינס: "#5C7EA3",
+  "ג'ינס": "#5C7EA3",
+  "ג׳ינס": "#5C7EA3",
 };
 
 // Names shown to the owner (one canonical name per palette color).
@@ -87,6 +91,7 @@ export const PALETTE_NAMES: Record<string, string> = {
   "#B26A00": "חרדל",
   "#FFFFFF": "לבן",
   "#7A4A22": "חום",
+  "#5C7EA3": "ג'ינס",
 };
 
 // English names, for image file names and Excel.
@@ -113,6 +118,8 @@ const COLOR_NAMES_EN: Record<string, string> = {
   orange: "#B26A00",
   white: "#FFFFFF",
   brown: "#7A4A22",
+  jeans: "#5C7EA3",
+  denim: "#5C7EA3",
 };
 
 // spelling differences that should not matter: case, spaces, hyphens, geresh
