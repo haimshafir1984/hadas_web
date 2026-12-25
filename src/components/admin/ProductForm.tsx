@@ -46,14 +46,20 @@ export type ProductFormValue = {
   /** url -> palette hex; missing = general image */
   imageColors: Record<string, string>;
   extraCategoryIds: string[];
+  /** products this one is a set of */
+  setItemIds: string[];
 };
+
+export type ProductOption = { id: string; name: string; sku: string | null };
 
 export default function ProductForm({
   categories,
   initial,
+  allProducts = [],
 }: {
   categories: NavCategory[];
   initial: ProductFormValue;
+  allProducts?: ProductOption[];
 }) {
   const router = useRouter();
   const isNew = !initial.id;
@@ -221,6 +227,40 @@ export default function ProductForm({
                 );
               })}
           </div>
+        </div>
+        <div className="fld full">
+          <label>
+            פריטים בסט <span className="hint">(אם זה סט: בחרי את המוצרים שממנו הוא מורכב. הם יוצגו בדף הסט וניתן לקנות כל אחד בנפרד)</span>
+          </label>
+          {value.setItemIds.map((sid) => {
+            const o = allProducts.find((p) => p.id === sid);
+            return (
+              <div key={sid} style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}>
+                <span style={{ flex: 1 }}>
+                  {o ? o.name : sid}
+                  {o?.sku ? ` · ${o.sku}` : ""}
+                </span>
+                <button type="button" className="mini" onClick={() => set("setItemIds", value.setItemIds.filter((x) => x !== sid))}>
+                  הסרה
+                </button>
+              </div>
+            );
+          })}
+          <select
+            value=""
+            onChange={(e) => e.target.value && set("setItemIds", [...value.setItemIds, e.target.value])}
+            aria-label="הוספת פריט לסט"
+          >
+            <option value="">+ הוספת מוצר לסט…</option>
+            {allProducts
+              .filter((p) => p.id !== value.id && !value.setItemIds.includes(p.id))
+              .map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                  {p.sku ? ` · ${p.sku}` : ""}
+                </option>
+              ))}
+          </select>
         </div>
         <div className="fld">
           <label>תת-קטגוריה</label>

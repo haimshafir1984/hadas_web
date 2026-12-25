@@ -3,8 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
 
@@ -19,31 +19,31 @@ model Category {
 }
 
 model Subcategory {
-  id         String   @id @default(cuid())
+  id         String        @id @default(cuid())
   name       String
-  order      Int      @default(0)
+  order      Int           @default(0)
   iconUrl    String?
   parentId   String?
   parent     Subcategory?  @relation("SubTree", fields: [parentId], references: [id], onDelete: Cascade)
   children   Subcategory[] @relation("SubTree")
   categoryId String
-  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  category   Category      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   products   Product[]
 }
 
 model Product {
-  id              String         @id @default(cuid())
-  sku             String?        @unique
+  id              String           @id @default(cuid())
+  sku             String?          @unique
   name            String
   subtitle        String?
   categoryId      String
-  category        Category       @relation(fields: [categoryId], references: [id])
+  category        Category         @relation(fields: [categoryId], references: [id])
   subcategoryId   String?
-  subcategory     Subcategory?   @relation(fields: [subcategoryId], references: [id])
-  extraCategories Category[]     @relation("ProductExtraCategories")
+  subcategory     Subcategory?     @relation(fields: [subcategoryId], references: [id])
+  extraCategories Category[]       @relation("ProductExtraCategories")
   price           Int
   wasPrice        Int?
-  stock           Int            @default(0)
+  stock           Int              @default(0)
   description     String?
   features        String[]
   colors          String[]
@@ -54,14 +54,28 @@ model Product {
   brand           String?
   fabrics         String[]
   sizeSystem      String?
-  isActive        Boolean        @default(true)
-  sortOrder       Int            @default(0)
-  gradientIndex   Int            @default(0)
+  isActive        Boolean          @default(true)
+  sortOrder       Int              @default(0)
+  gradientIndex   Int              @default(0)
   images          ProductImage[]
-  rating          Float          @default(5)
-  ratingCount     Int            @default(0)
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  setItems        ProductSetItem[] @relation("SetOf")
+  inSets          ProductSetItem[] @relation("ItemOf")
+  rating          Float            @default(5)
+  ratingCount     Int              @default(0)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+/// A "set" product and the separate products it is made of (each can also be bought alone)
+model ProductSetItem {
+  setId  String
+  set    Product @relation("SetOf", fields: [setId], references: [id], onDelete: Cascade)
+  itemId String
+  item   Product @relation("ItemOf", fields: [itemId], references: [id], onDelete: Cascade)
+  order  Int     @default(0)
+
+  @@id([setId, itemId])
+  @@index([itemId])
 }
 
 model ProductImage {

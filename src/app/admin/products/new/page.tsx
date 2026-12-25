@@ -8,10 +8,10 @@ import { flatSubs } from "@/lib/subtree";
 export const dynamic = "force-dynamic";
 
 export default async function NewProductPage() {
-  const categories = await prisma.category.findMany({
-    orderBy: { order: "asc" },
-    include: { subcategories: { orderBy: { order: "asc" } } },
-  });
+  const [categories, allProducts] = await Promise.all([
+    prisma.category.findMany({ orderBy: { order: "asc" }, include: { subcategories: { orderBy: { order: "asc" } } } }),
+    prisma.product.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, sku: true } }),
+  ]);
   const navCategories: NavCategory[] = categories.map((c) => ({
     id: c.id,
     name: c.name,
@@ -22,6 +22,7 @@ export default async function NewProductPage() {
     <AdminShell active="/admin/products" title="מוצר חדש" actions={<Link className="mini" href="/admin/products">ביטול</Link>}>
       <ProductForm
         categories={navCategories}
+        allProducts={allProducts}
         initial={{
           sku: "",
           attributes: [],
@@ -45,6 +46,7 @@ export default async function NewProductPage() {
           imageUrls: [],
           imageColors: {},
           extraCategoryIds: [],
+          setItemIds: [],
         }}
       />
     </AdminShell>

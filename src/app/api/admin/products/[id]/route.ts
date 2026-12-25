@@ -10,6 +10,12 @@ export async function PUT(req: NextRequest, ctx: { params: Promise<{ id: string 
   }
 }
 
+
+function setItems(body: { setItemIds?: unknown }, selfId?: string) {
+  const ids = Array.isArray(body.setItemIds) ? (body.setItemIds as unknown[]).filter((x): x is string => typeof x === "string") : [];
+  return [...new Set(ids)].filter((x) => x !== selfId).map((itemId, order) => ({ itemId, order }));
+}
+
 async function handlePut(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const body = await req.json().catch(() => null);
@@ -44,6 +50,12 @@ async function handlePut(req: NextRequest, { params }: { params: Promise<{ id: s
       },
     },
   });
+
+  if (Array.isArray(body.setItemIds)) {
+    await prisma.productSetItem.deleteMany({ where: { setId: id } });
+    const items = setItems(body, id);
+    if (items.length) await prisma.productSetItem.createMany({ data: items.map((i) => ({ ...i, setId: id })) });
+  }
 
   if (Array.isArray(body.imageUrls)) {
     await prisma.productImage.deleteMany({ where: { productId: id } });

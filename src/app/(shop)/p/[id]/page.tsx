@@ -30,8 +30,32 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     take: 4,
   });
 
+  const linkSel = {
+    include: { subcategory: true, images: { orderBy: { order: "asc" as const }, take: 1 } },
+  };
+  const [partsRaw, setsRaw] = await Promise.all([
+    prisma.productSetItem.findMany({ where: { setId: product.id, item: { isActive: true } }, orderBy: { order: "asc" }, include: { item: linkSel } }),
+    prisma.productSetItem.findMany({ where: { itemId: product.id, set: { isActive: true } }, orderBy: { order: "asc" }, include: { set: linkSel } }),
+  ]);
+
   const t = await getTexts();
-  const related: ProductCardData[] = relatedRaw.map((p) => ({
+  const toCard = (p: (typeof relatedRaw)[number]): ProductCardData => ({
+    id: p.id,
+    name: p.name,
+    subtitle: p.subcategory?.name ?? null,
+    price: p.price,
+    wasPrice: p.wasPrice,
+    rating: p.rating,
+    ratingCount: p.ratingCount,
+    badge: p.badge,
+    gradientIndex: p.gradientIndex,
+    images: p.images,
+    sizes: p.sizes,
+    outOfStockSizes: p.outOfStockSizes,
+    colors: p.colors,
+  });
+  const linked = new Set([...partsRaw.map((x) => x.itemId), ...setsRaw.map((x) => x.setId)]);
+  const related: ProductCardData[] = relatedRaw.filter((p) => !linked.has(p.id)).map((p) => ({
     id: p.id,
     name: p.name,
     subtitle: p.subcategory?.name ?? null,
@@ -72,6 +96,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         shapewearLinks: isShapewear(product.subcategory?.name) && shapewearLinksOn(t),
       }}
       related={related}
+      parts={partsRaw.map((x) => toCard(x.item))}
+      inSets={setsRaw.map((x) => toCard(x.set))}
       content={{
         perks: lines(t["pdp.perks"]),
         shipping: t["pdp.shipping"],

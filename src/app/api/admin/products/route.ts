@@ -6,6 +6,12 @@ function extraIds(body: { extraCategoryIds?: unknown; categoryId?: string }): st
   return ids.filter((id) => id !== body.categoryId);
 }
 
+
+function setItems(body: { setItemIds?: unknown }, selfId?: string) {
+  const ids = Array.isArray(body.setItemIds) ? (body.setItemIds as unknown[]).filter((x): x is string => typeof x === "string") : [];
+  return [...new Set(ids)].filter((x) => x !== selfId).map((itemId, order) => ({ itemId, order }));
+}
+
 export async function POST(req: NextRequest) {
   try {
     return await handlePost(req);
@@ -41,6 +47,7 @@ async function handlePost(req: NextRequest) {
       isActive: body.isActive !== false,
       gradientIndex: Number.isFinite(Number(body.gradientIndex)) ? Number(body.gradientIndex) : 0,
       extraCategories: { connect: extraIds(body).map((id) => ({ id })) },
+      setItems: { create: setItems(body) },
       images: body.imageUrls?.length
         ? { create: body.imageUrls.map((url: string, order: number) => ({ url, order, color: body.imageColors?.[url] || null })) }
         : undefined,

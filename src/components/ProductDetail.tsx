@@ -46,10 +46,16 @@ export type ProductDetailData = {
 export default function ProductDetail({
   product,
   related,
+  parts = [],
+  inSets = [],
   content,
 }: {
   product: ProductDetailData;
   related: ProductCardData[];
+  /** products this set is made of (bought separately) */
+  parts?: ProductCardData[];
+  /** sets this product is part of */
+  inSets?: ProductCardData[];
   content: ProductContent;
 }) {
   const firstAvailableSize = product.sizes.find((s) => !product.outOfStockSizes.includes(s)) ?? product.sizes[0];
@@ -274,6 +280,32 @@ export default function ProductDetail({
           </div>
         </div>
       </div>
+
+      {parts.length > 0 && (
+        <section className="section">
+          <div className="sh">
+            <h2>אפשר לקנות גם כל פריט בנפרד</h2>
+          </div>
+          <div className="grid">
+            {parts.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {inSets.length > 0 && (
+        <section className="section">
+          <div className="sh">
+            <h2>אפשר לקנות גם כסט</h2>
+          </div>
+          <div className="grid">
+            {inSets.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="section">

@@ -10,9 +10,13 @@ export const dynamic = "force-dynamic";
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [product, categories] = await Promise.all([
-    prisma.product.findUnique({ where: { id }, include: { images: { orderBy: { order: "asc" } }, extraCategories: { select: { id: true } } } }),
+  const [product, categories, allProducts] = await Promise.all([
+    prisma.product.findUnique({
+      where: { id },
+      include: { images: { orderBy: { order: "asc" } }, extraCategories: { select: { id: true } }, setItems: { orderBy: { order: "asc" } } },
+    }),
     prisma.category.findMany({ orderBy: { order: "asc" }, include: { subcategories: { orderBy: { order: "asc" } } } }),
+    prisma.product.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, sku: true } }),
   ]);
   if (!product) notFound();
 
@@ -39,6 +43,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
     >
       <ProductForm
         categories={navCategories}
+        allProducts={allProducts}
         initial={{
           id: product.id,
           sku: product.sku ?? "",
@@ -63,6 +68,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           imageUrls: product.images.map((i) => i.url),
           imageColors: Object.fromEntries(product.images.flatMap((i) => (i.color ? [[i.url, i.color]] : []))),
           extraCategoryIds: product.extraCategories.map((c) => c.id),
+          setItemIds: product.setItems.map((s) => s.itemId),
         }}
       />
     </AdminShell>

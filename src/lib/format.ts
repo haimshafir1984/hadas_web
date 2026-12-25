@@ -37,6 +37,7 @@ export const PALETTE = [
   "#FFFFFF",
   "#7A4A22",
   "#5C7EA3",
+  "#E0559A",
 ];
 
 const BAND = ["70", "75", "80", "85", "90", "95"];
@@ -62,7 +63,9 @@ export const COLOR_NAMES: Record<string, string> = {
   עור: "#D8C3B4",
   אפור: "#8E9AA8",
   "ורוד עתיק": "#C9A3AF",
-  ורוד: "#C9A3AF",
+  ורוד: "#E0559A",
+  פוקסיה: "#E0559A",
+  ורדרד: "#C9A3AF",
   סגול: "#6D2E9E",
   ירוק: "#0E8F6F",
   אדום: "#E23A5E",
@@ -92,6 +95,7 @@ export const PALETTE_NAMES: Record<string, string> = {
   "#FFFFFF": "לבן",
   "#7A4A22": "חום",
   "#5C7EA3": "ג'ינס",
+  "#E0559A": "ורוד",
 };
 
 // English names, for image file names and Excel.
@@ -105,7 +109,8 @@ const COLOR_NAMES_EN: Record<string, string> = {
   skin: "#D8C3B4",
   gray: "#8E9AA8",
   grey: "#8E9AA8",
-  pink: "#C9A3AF",
+  pink: "#E0559A",
+  fuchsia: "#E0559A",
   dustypink: "#C9A3AF",
   antiquepink: "#C9A3AF",
   purple: "#6D2E9E",
