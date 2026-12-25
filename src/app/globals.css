@@ -622,6 +622,10 @@ section.section {
   box-shadow: var(--shadow);
   transform: translateY(-2px);
 }
+/* product photos are mostly portrait: 3:4 shows nearly the whole picture */
+.p-card .ph {
+  aspect-ratio: 3 / 4;
+}
 .ph {
   aspect-ratio: 1/1;
   position: relative;
@@ -902,7 +906,7 @@ section.section {
   box-shadow: 0 18px 34px rgba(45, 20, 70, 0.15);
 }
 .category-page-modern .p-card .ph {
-  aspect-ratio: 4 / 4.8;
+  aspect-ratio: 3 / 4;
 }
 .category-page-modern .p-card .ph img,
 .category-page-modern .p-card .ph .glyph {
